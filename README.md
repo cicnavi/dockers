@@ -16,7 +16,8 @@ and have their names set corresponding the
     - 74.dap.test - PHP v7.4.*
     - 82.dap.test - PHP v8.2.*
     - ...
-    - 08.dap.test - Latest PHP v8.*
+    - 86.dap.test - PHP v8.6.* (thread-safe, ZTS)
+    - 08.dap.test - PHP v8.5.* for now, otherwise the latest PHP v8.*
 - Database containers like MySQL, OpenLDAP, Redis...
 
 ## Run containers
@@ -64,6 +65,25 @@ application on a different PHP version.
 
 If you look at the `compose.yml` file, you'll notice that besides DAP
 containers, it will also run database containers, like MySQL, Redis... 
+
+#### Building images
+
+Images `85` and `86` are built from the shared `dap/Dockerfile`, with the
+settings of each PHP version (like versions of extensions) in
+`dap/docker-bake.hcl`. Other images have their own `Dockerfile`. To build an
+image locally, run this from the root of the repository:
+
+```shell
+docker buildx bake -f dap/docker-bake.hcl 86
+```
+
+The official PHP images don't have the `pecl` command from PHP v8.6 on, so
+extensions are installed with [PIE](https://github.com/php/pie), which is also
+available in the containers as `pie`.
+
+To add another PHP version, add its target to `dap/docker-bake.hcl` (to the
+`default` group too), its folder to `dap`, its tag to `bin/build-dap.sh`, and
+its service and `nginx-proxy` alias to `compose.yml`.
 
 #### Configuring Apache and PHP
 

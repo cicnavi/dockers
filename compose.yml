@@ -20,6 +20,8 @@ services:
                 aliases:
                     - localhost.markoivancic.from.hr
                     - 08-dap.localhost.markoivancic.from.hr
+                    - 86-dap.localhost.markoivancic.from.hr
+                    - 85-dap.localhost.markoivancic.from.hr
                     - 82-dap.localhost.markoivancic.from.hr
                     - 81-dap.localhost.markoivancic.from.hr
                     - 74-dap.localhost.markoivancic.from.hr
@@ -52,6 +54,66 @@ services:
             - ./mounts/html:/var/www/html # Public directory, change local path as needed.
             - ./dap/08/apache-config:/etc/apache2/config-from-host # Apache configuration to include.
             - ./dap/08/php-config:/usr/local/etc/php/conf.d/from-host # PHP configuration to include.
+            - ./dap/shared/apache-config:/etc/apache2/shared-config-from-host # Shared Apache configuration to include.
+            #- ./dap/shared/data:/var/data # Shared directory between containers.
+        depends_on:
+            - mysql.dap.test
+
+    86.dap.test:
+        image: cicnavi/dap:86
+        container_name: 86.dap.test
+        hostname: 86.dap.test
+        restart: unless-stopped
+        expose:
+            - 80
+            - 443
+        user: ${CONTAINER_USER_ID}
+        environment:
+            VIRTUAL_HOST: >-
+                86.dap.test,
+                *.86.dap.test,
+                86-dap.localhost.markoivancic.from.hr,
+                ~^.+-86-dap\.localhost\.markoivancic\.from\.hr$
+            CERT_NAME: localhost.markoivancic.from.hr
+            HTTPS_METHOD: noredirect
+        labels:
+            com.github.nginx-proxy.nginx-proxy.ssl_verify_client: "optional"
+        volumes:
+            #- ~/.ssh:~/.ssh # SSH keys for easy deployment inside the container
+            - ~/projects:/var/www/projects # Directory for all apps, change local path as needed.
+            - ./mounts/html:/var/www/html # Public directory, change local path as needed.
+            - ./dap/86/apache-config:/etc/apache2/config-from-host # Apache configuration to include.
+            - ./dap/86/php-config:/usr/local/etc/php/conf.d/from-host # PHP configuration to include.
+            - ./dap/shared/apache-config:/etc/apache2/shared-config-from-host # Shared Apache configuration to include.
+            #- ./dap/shared/data:/var/data # Shared directory between containers.
+        depends_on:
+            - mysql.dap.test
+
+    85.dap.test:
+        image: cicnavi/dap:85
+        container_name: 85.dap.test
+        hostname: 85.dap.test
+        restart: unless-stopped
+        expose:
+            - 80
+            - 443
+        user: ${CONTAINER_USER_ID}
+        environment:
+            VIRTUAL_HOST: >-
+                85.dap.test,
+                *.85.dap.test,
+                85-dap.localhost.markoivancic.from.hr,
+                ~^.+-85-dap\.localhost\.markoivancic\.from\.hr$
+            CERT_NAME: localhost.markoivancic.from.hr
+            HTTPS_METHOD: noredirect
+        labels:
+            com.github.nginx-proxy.nginx-proxy.ssl_verify_client: "optional"
+        volumes:
+            #- ~/.ssh:~/.ssh # SSH keys for easy deployment inside the container
+            - ~/projects:/var/www/projects # Directory for all apps, change local path as needed.
+            - ./mounts/html:/var/www/html # Public directory, change local path as needed.
+            - ./dap/85/apache-config:/etc/apache2/config-from-host # Apache configuration to include.
+            - ./dap/85/php-config:/usr/local/etc/php/conf.d/from-host # PHP configuration to include.
             - ./dap/shared/apache-config:/etc/apache2/shared-config-from-host # Shared Apache configuration to include.
             #- ./dap/shared/data:/var/data # Shared directory between containers.
         depends_on:
