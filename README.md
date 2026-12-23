@@ -132,7 +132,8 @@ docker pull cicnavi/dap:86
 
 Inside the 'dap' folder, there is one folder for each PHP version. For each PHP
 version we can set custom Apache and PHP configuration. You'll also find the
-`shared/src` folder, which can be used to share config across all containers.
+`shared/apache-config` folder, which holds the Apache configuration loaded in
+all containers.
 
 #### Setting source files for your web application
 
@@ -176,7 +177,7 @@ Note that nginx reverse proxy is used in front of all DAP containers by default.
 
 Each container has several virtual hosts appointed which can then be used to
 access a specific container. By default, everything is configured around a
-wildcard domain `*.localhost.markoivancic.form.hr`, which has a real certificate
+wildcard domain `*.localhost.markoivancic.from.hr`, which has a real certificate
 available, so you can use `https` scheme out of the box.
 
 For example, container `08.dap.test` has a virtual host
@@ -311,7 +312,7 @@ docker exec -it 82.dap.test bash
 mysql -h mysql.dap.test -u root --skip-ssl
 ```
 
-Alternatively, using a online command:
+Alternatively, using a one-line command:
 
 ```shell
 docker exec -it 82.dap.test mysql -h mysql.dap.test -u root --skip-ssl
@@ -322,11 +323,11 @@ To connect to the MySQL container from the MySQL container, you can use the
 following command:
 
 ```shell
-docker exec -it mysql.dap.test
+docker exec -it mysql.dap.test bash
 mysql
 ```
 
-Alternatively, using a online command:
+Alternatively, using a one-line command:
 
 ```shell
 docker exec -it mysql.dap.test mysql
@@ -353,7 +354,7 @@ ENV variables:
 - `hostname` is commented out
 - `domainname` is commented out
 - volume for `/var/lib/ldap` is set to `./ldap`
-- volume for `/etc/ldap/slapd.d` is set to `./slap.d`
+- volume for `/etc/ldap/slapd.d` is set to `./slapd.d`
 - a new volume is added: `./shared:/root/shared`  
 
 #### Running OpenLDAP Containers
