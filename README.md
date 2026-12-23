@@ -68,7 +68,7 @@ containers, it will also run database containers, like MySQL, Redis...
 
 #### Building images
 
-Images `85` and `86` are built from the shared `dap/Dockerfile`, with the
+Images `82` to `86` are built from the shared `dap/Dockerfile`, with the
 settings of each PHP version (like versions of extensions) in
 `dap/docker-bake.hcl`. Other images have their own `Dockerfile`. To build an
 image locally, run this from the root of the repository:
@@ -80,6 +80,9 @@ docker buildx bake -f dap/docker-bake.hcl 86
 The official PHP images don't have the `pecl` command from PHP v8.6 on, so
 extensions are installed with [PIE](https://github.com/php/pie), which is also
 available in the containers as `pie`.
+
+Images `56`, `74`, `80` and `81` are frozen: they stay on Docker Hub as they are,
+but they are not rebuilt or updated anymore.
 
 To add another PHP version, add its target to `dap/docker-bake.hcl` (to the
 `default` group too), its folder to `dap`, its tag to `bin/build-dap.sh`, and

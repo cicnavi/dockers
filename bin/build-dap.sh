@@ -4,7 +4,9 @@ set -e
 shopt -s extglob
 
 CURRENT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
-MI_TAGS=( "74" "80" "81" "82" "83" "84" "85" "86" "08" )
+# 74, 80 and 81 are frozen: their images stay on Docker Hub as they are, and are
+# not rebuilt.
+MI_TAGS=( "82" "83" "84" "85" "86" "08" )
 
 # Bake resolves the paths in docker-bake.hcl from the current directory.
 cd "$CURRENT_DIR"/..

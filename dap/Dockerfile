@@ -54,8 +54,9 @@ RUN apt-get update \
         libxslt1-dev \
         libzip-dev \
         zlib1g-dev \
-        # Not used here, only for compiling more extensions (amqp, mcrypt,
-        # odbc, pspell) in containers and images based on this one
+        # Only for pspell, which is built here for PHP up to 8.3, and for
+        # compiling more extensions (amqp, mcrypt, odbc) in containers and
+        # images based on this one
         libmcrypt-dev \
         libpspell-dev \
         librabbitmq-dev \
@@ -97,6 +98,10 @@ RUN docker-php-ext-configure gd --enable-gd --with-freetype --with-jpeg --with-w
 
 # Compiled into the PHP images up to 8.5, but not from 8.6 on
 RUN php -m | grep -qx mbstring || docker-php-ext-install -j"$(nproc)" mbstring
+
+# Bundled extensions that only some PHP versions need, set in docker-bake.hcl
+ARG EXTRA_EXTENSIONS=
+RUN [ -z "$EXTRA_EXTENSIONS" ] || docker-php-ext-install -j"$(nproc)" $EXTRA_EXTENSIONS
 
 # Other extensions, installed with PIE (https://github.com/php/pie), since
 # there is no pecl command in the PHP images from 8.6 on. docker-bake.hcl

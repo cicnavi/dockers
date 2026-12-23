@@ -223,6 +223,7 @@ services:
                 ~^.+-81-dap\.localhost\.markoivancic\.from\.hr$
             CERT_NAME: localhost.markoivancic.from.hr
             HTTPS_METHOD: noredirect
+            PHP_INI_SCAN_DIR: ":/usr/local/etc/php/conf.d/from-host" # Not set in this image.
         labels:
             com.github.nginx-proxy.nginx-proxy.ssl_verify_client: "optional"
         volumes:
@@ -251,6 +252,7 @@ services:
                 ~^.+-74-dap\.localhost\.markoivancic\.from\.hr$
             CERT_NAME: localhost.markoivancic.from.hr
             HTTPS_METHOD: noredirect
+            PHP_INI_SCAN_DIR: ":/usr/local/etc/php/conf.d/from-host" # Not set in this image.
         labels:
             com.github.nginx-proxy.nginx-proxy.ssl_verify_client: "optional"
         volumes:
