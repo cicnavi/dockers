@@ -4,7 +4,7 @@ services:
     container_name: redis.dap.test
     restart: 'no'
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     command: redis-server --save 60 1 --loglevel warning --requirepass apps
     volumes:
       - ~/volumes/redis7:/data

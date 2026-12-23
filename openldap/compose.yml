@@ -38,16 +38,16 @@ services:
       - /container/service/slapd/assets/certs/
       - ./shared:/root/shared
     ports:
-      - "389:389"
-      - "636:636"
+      - "127.0.0.1:389:389"
+      - "127.0.0.1:636:636"
     #domainname: "example.org" # important: same as hostname
     #hostname: "example.org"
 
   phpldapadmin:
-    image: osixia/phpldapadmin:latest
+    image: osixia/phpldapadmin:stable
     container_name: phpldapadmin.dap.test
     environment:
       PHPLDAPADMIN_LDAP_HOSTS: "openldap"
       PHPLDAPADMIN_HTTPS: "false"
     ports:
-      - "8001:80"
+      - "127.0.0.1:8001:80"

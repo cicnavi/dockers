@@ -1,0 +1,21 @@
+# Settings shared by all DAP services. This is not a service to run on its own:
+# services in the main compose.yml extend it, and add what differs between PHP
+# versions (image, names, virtual hosts and configuration folders).
+services:
+    dap:
+        restart: unless-stopped
+        expose:
+            - 80
+            - 443
+        user: ${CONTAINER_USER_ID}
+        environment:
+            CERT_NAME: localhost.markoivancic.from.hr
+            HTTPS_METHOD: noredirect
+        labels:
+            com.github.nginx-proxy.nginx-proxy.ssl_verify_client: "optional"
+        volumes:
+            #- ~/.ssh:~/.ssh # SSH keys for easy deployment inside the container
+            - ~/projects:/var/www/projects # Directory for all apps, change local path as needed.
+            - ../mounts/html:/var/www/html # Public directory, change local path as needed.
+            - ./shared/apache-config:/etc/apache2/shared-config-from-host # Shared Apache configuration to include.
+            #- ./shared/data:/var/data # Shared directory between containers.

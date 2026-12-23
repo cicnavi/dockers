@@ -19,6 +19,8 @@ and have their names set corresponding the
     - 86.dap.test - PHP v8.6.* (thread-safe, ZTS)
     - 08.dap.test - PHP v8.5.* for now, otherwise the latest PHP v8.*
 - Database containers like MySQL, OpenLDAP, Redis...
+- [Mailpit](https://mailpit.axllent.org/), which catches the emails that
+  applications send
 
 ## Run containers
 
@@ -48,6 +50,14 @@ the file `compose.yml`.
 ```shell
 docker compose up -d
 ```
+
+If a service has been renamed or removed from `compose.yml`, its old container
+keeps running. To remove such containers too, add `--remove-orphans`.
+
+Ports of the containers are published on `127.0.0.1`, so they are reachable only
+from your machine, since the databases have no password or a well-known one. To
+open a port to your network, remove `127.0.0.1:` in front of it in the
+`compose.yml` file which defines it.
 
 If needed, create a copy of `compose.yml` and edit it to suit your needs. Then
 you can run your custom compose.yml:
@@ -86,7 +96,8 @@ but they are not rebuilt or updated anymore.
 
 To add another PHP version, add its target to `dap/docker-bake.hcl` (to the
 `default` group too), its folder to `dap`, its tag to `bin/build-dap.sh`, and
-its service and `nginx-proxy` alias to `compose.yml`.
+its service and `nginx-proxy` alias to `compose.yml`. Settings which are the same
+for all DAP services are in `dap/compose.yml`.
 
 #### Testing and publishing images
 
@@ -127,7 +138,7 @@ version we can set custom Apache and PHP configuration. You'll also find the
 
 My approach to making source files available in containers is to mount my
 `projects` folder which holds sources of all applications that I'm working on.
-If you look at the `compose.yml` file, you'll note that I'm mounting
+If you look at the `dap/compose.yml` file, you'll note that I'm mounting
 `~/projects:/var/www/projects` in all containers, so all my apps are available
 in `/var/www/projects` folder.
 
@@ -157,7 +168,7 @@ folder of our PHP application. Of course, you should adjust symlinks to suit
 your needs.
 
 To share all symlinks between containers, mount the default `html` folder in
-all containers like I mount `./mounts/html:/var/www/html` in `compose.yml`.
+all containers like I mount `mounts/html` in `dap/compose.yml`.
 
 #### Running a web application
 
@@ -260,7 +271,7 @@ To revoke particular cert, run the `bin/revoke-cert.sh cert_name reason` script.
 So, the `nginx-proxy` container is configured to use `ca.crt` (root CA), 
 and `ca.crl.pem` (CRL), for client configuration. To make client authentication
 optional, the following label has to be added to the underlying container
-(sample from `compose.yml`):
+(sample from `dap/compose.yml`):
 
 ```yaml
 # ...other content omitted
@@ -320,6 +331,18 @@ Alternatively, using a online command:
 ```shell
 docker exec -it mysql.dap.test mysql
 ```
+
+### Mailpit
+
+Mailpit accepts all emails and shows them in its web interface, without
+delivering them anywhere. In your application, set the SMTP server to
+`mailpit.dap.test`, port `1025`, without encryption. Any username and password
+will work, but they are not needed.
+
+The web interface is available at
+https://mailpit.localhost.markoivancic.from.hr.
+
+The newest 500 emails are kept, until the container is stopped or removed.
 
 ### OpenLDAP
 

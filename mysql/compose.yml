@@ -5,7 +5,7 @@ services:
     container_name: mysql.dap.test
     restart: unless-stopped
     ports:
-      - "33306:3306"
+      - "127.0.0.1:33306:3306"
     environment:
       # We can run MySQL without root password, or we can set it here.
       # Comment out one of the next two lines:
@@ -19,7 +19,7 @@ services:
     container_name: mysql8.dap.test
     #        restart: unless-stopped
     ports:
-      - "33806:3306"
+      - "127.0.0.1:33806:3306"
     environment:
       # We can run MySQL without root password, or we can set it here.
       # Comment out one of the next two lines:
