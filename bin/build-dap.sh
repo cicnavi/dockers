@@ -7,7 +7,9 @@ set -euo pipefail
 REPOSITORY="cicnavi/dap"
 # 74, 80 and 81 are frozen: their images stay on Docker Hub as they are, and are
 # not rebuilt.
-VERSIONS=( "82" "83" "84" "85" "86" "08" )
+VERSIONS=( "82" "83" "84" "85" "86" )
+# The newest PHP 8. Its image is also published as 08.
+LATEST="86"
 # How many images are built at the same time. Each build compiles on all cores.
 PARALLEL_BUILDS=3
 
@@ -21,7 +23,8 @@ Docker Hub. Nothing is pushed unless all of them are built and pass the tests.
 
 Until then an image is only tagged locally, as $REPOSITORY:VERSION-next. Each
 one is pushed under two tags: VERSION, and VERSION-DATE-TIME, which is never
-moved, so that it can be used to roll back.
+moved, so that it can be used to roll back. The image of $LATEST, the newest PHP 8,
+is also pushed as 08.
 
   --no-build  Test and push the VERSION-next images left by an earlier run
               (after --no-push, or a failed push) instead of building new ones.
@@ -75,16 +78,21 @@ if [[ $build -eq 1 ]]; then
     --jobs "fail-fast,parallel=$PARALLEL_BUILDS" "${tags[@]}" "${selected[@]}"
 fi
 
-echo "Testing: ${selected[*]}"
+# The image of LATEST is also tested as 08, which has its own configuration.
+tested=( "${selected[@]}" )
+if [[ " ${selected[*]} " == *" $LATEST "* ]]; then
+  tested+=( "08" )
+fi
+echo "Testing: ${tested[*]}"
 logs="$(mktemp -d)"
 trap 'rm -rf "$logs"' EXIT
 declare -A tests=()
-for version in "${selected[@]}"; do
-  bin/test-dap.sh "$version" "$REPOSITORY:$version-next" > "$logs/$version" 2>&1 &
+for version in "${tested[@]}"; do
+  bin/test-dap.sh "$version" "$REPOSITORY:${version/#08/$LATEST}-next" > "$logs/$version" 2>&1 &
   tests[$version]=$!
 done
 failed=()
-for version in "${selected[@]}"; do
+for version in "${tested[@]}"; do
   wait "${tests[$version]}" || failed+=( "$version" )
   cat "$logs/$version"
 done
@@ -98,16 +106,27 @@ if [[ $push -eq 0 ]]; then
   exit
 fi
 
+# publish IMAGE TAG...: pushes a local image under each of the tags
+publish() {
+  local image="$1" tag
+  shift
+  for tag in "$@"; do
+    docker tag "$image" "$REPOSITORY:$tag" || return 1
+    docker push "$REPOSITORY:$tag" || return 1
+  done
+}
+
 release="$(date +%Y%m%d-%H%M)"
 for index in "${!selected[@]}"; do
   version="${selected[$index]}"
   next="$REPOSITORY:$version-next"
   dated="$REPOSITORY:$version-$release"
-  docker tag "$next" "$dated"
-  if ! docker push "$dated" \
-    || ! docker tag "$next" "$REPOSITORY:$version" \
-    || ! docker push "$REPOSITORY:$version"; then
-    docker rmi "$dated" > /dev/null
+  tags=( "$version-$release" "$version" )
+  if [[ "$version" == "$LATEST" ]]; then
+    tags+=( "08" )
+  fi
+  if ! publish "$next" "${tags[@]}"; then
+    docker rmi "$dated" > /dev/null || true
     echo "Push failed. To push the rest: bin/build-dap.sh --no-build ${selected[*]:$index}" >&2
     exit 1
   fi

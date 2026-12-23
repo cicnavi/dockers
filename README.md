@@ -17,7 +17,7 @@ and have their names set corresponding the
     - 82.dap.test - PHP v8.2.*
     - ...
     - 86.dap.test - PHP v8.6.* (thread-safe, ZTS)
-    - 08.dap.test - PHP v8.5.* for now, otherwise the latest PHP v8.*
+    - 08.dap.test - the latest PHP v8.*, which is the same image as `86`
 - Database containers like MySQL, OpenLDAP, Redis...
 - [Mailpit](https://mailpit.axllent.org/), which catches the emails that
   applications send
@@ -78,10 +78,10 @@ containers, it will also run database containers, like MySQL, Redis...
 
 #### Building images
 
-Images `82` to `86` are built from the shared `dap/Dockerfile`, and `08` from its
-own `dap/08/Dockerfile`. The settings of each image (like versions of extensions)
-are in `dap/docker-bake.hcl`. To build an image locally, run this from the root of
-the repository:
+Images `82` to `86` are built from the shared `dap/Dockerfile`. The settings of
+each image (like versions of extensions) are in `dap/docker-bake.hcl`. `08` is not
+built separately: it is another tag of the image with the latest PHP v8, `86`. To
+build an image locally, run this from the root of the repository:
 
 ```shell
 docker buildx bake -f dap/docker-bake.hcl 86
@@ -89,7 +89,7 @@ docker buildx bake -f dap/docker-bake.hcl 86
 
 The official PHP images don't have the `pecl` command from PHP v8.6 on, so
 extensions are installed with [PIE](https://github.com/php/pie), which is also
-available in the containers as `pie` (except in `08`).
+available in the containers as `pie`.
 
 Images `56`, `74`, `80` and `81` are frozen: they stay on Docker Hub as they are,
 but they are not rebuilt or updated anymore.
@@ -97,7 +97,9 @@ but they are not rebuilt or updated anymore.
 To add another PHP version, add its target to `dap/docker-bake.hcl` (to the
 `default` group too), its folder to `dap`, its tag to `bin/build-dap.sh`, and
 its service and `nginx-proxy` alias to `compose.yml`. Settings which are the same
-for all DAP services are in `dap/compose.yml`.
+for all DAP services are in `dap/compose.yml`. To make it the one tagged `08`,
+move that tag to its target in `dap/docker-bake.hcl`, and change `LATEST` in
+`bin/build-dap.sh`.
 
 #### Testing and publishing images
 
@@ -120,13 +122,18 @@ versions to build only those, for example `./bin/build-dap.sh 85 86`. Add
 pushes the tested images.
 
 Each image is pushed under two tags: its version, for example `86`, and its
-version with the date and time, for example `86-20261223-1430`. To roll back,
-point the version to an earlier dated tag, and pull it:
+version with the date and time, for example `86-20261223-1430`. The image of the
+latest PHP v8 is also pushed as `08`. To roll back, point the version to an
+earlier dated tag, and pull it:
 
 ```shell
 docker buildx imagetools create -t cicnavi/dap:86 cicnavi/dap:86-20261223-1430
 docker pull cicnavi/dap:86
 ```
+
+`08` has to be rolled back separately, in the same way: point it to a dated tag of
+the PHP version you want, for example `86-20261223-1430`. The last `08` image with
+PHP v8.5 is `08-20261223-1326`.
 
 #### Configuring Apache and PHP
 

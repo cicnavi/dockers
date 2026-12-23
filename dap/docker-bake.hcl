@@ -4,7 +4,7 @@
 #   docker buildx bake -f dap/docker-bake.hcl 86    # only one
 
 group "default" {
-  targets = ["82", "83", "84", "85", "86", "08"]
+  targets = ["82", "83", "84", "85", "86"]
 }
 
 target "_dap" {
@@ -51,10 +51,13 @@ target "85" {
   }
 }
 
+# The newest PHP 8 also has the tag 08. When a newer one takes it over, change
+# LATEST in bin/build-dap.sh too.
+#
 # The Apache variant of the PHP 8.6 image is only available thread-safe (ZTS).
 target "86" {
   inherits = ["_dap"]
-  tags     = ["cicnavi/dap:86"]
+  tags     = ["cicnavi/dap:86", "cicnavi/dap:08"]
   args = {
     PHP_VERSION = "8.6"
 
@@ -69,11 +72,4 @@ target "86" {
     # Xdebug 3.5 supports PHP up to 8.5
     XDEBUG_VERSION = "3.6.0alpha1"
   }
-}
-
-# The latest PHP 8 has its own Dockerfile, for now.
-target "08" {
-  inherits   = ["_dap"]
-  dockerfile = "08/Dockerfile"
-  tags       = ["cicnavi/dap:08"]
 }
