@@ -1,11 +1,10 @@
-# Per-version settings for the DAP images built from the shared Dockerfile.
-# Run from the root of the repository:
+# Per-version settings for the DAP images. Run from the root of the repository:
 #
 #   docker buildx bake -f dap/docker-bake.hcl       # all of them
 #   docker buildx bake -f dap/docker-bake.hcl 86    # only one
 
 group "default" {
-  targets = ["82", "83", "84", "85", "86"]
+  targets = ["82", "83", "84", "85", "86", "08"]
 }
 
 target "_dap" {
@@ -70,4 +69,11 @@ target "86" {
     # Xdebug 3.5 supports PHP up to 8.5
     XDEBUG_VERSION = "3.6.0alpha1"
   }
+}
+
+# The latest PHP 8 has its own Dockerfile, for now.
+target "08" {
+  inherits   = ["_dap"]
+  dockerfile = "08/Dockerfile"
+  tags       = ["cicnavi/dap:08"]
 }

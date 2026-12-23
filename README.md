@@ -68,10 +68,10 @@ containers, it will also run database containers, like MySQL, Redis...
 
 #### Building images
 
-Images `82` to `86` are built from the shared `dap/Dockerfile`, with the
-settings of each PHP version (like versions of extensions) in
-`dap/docker-bake.hcl`. Other images have their own `Dockerfile`. To build an
-image locally, run this from the root of the repository:
+Images `82` to `86` are built from the shared `dap/Dockerfile`, and `08` from its
+own `dap/08/Dockerfile`. The settings of each image (like versions of extensions)
+are in `dap/docker-bake.hcl`. To build an image locally, run this from the root of
+the repository:
 
 ```shell
 docker buildx bake -f dap/docker-bake.hcl 86
@@ -79,7 +79,7 @@ docker buildx bake -f dap/docker-bake.hcl 86
 
 The official PHP images don't have the `pecl` command from PHP v8.6 on, so
 extensions are installed with [PIE](https://github.com/php/pie), which is also
-available in the containers as `pie`.
+available in the containers as `pie` (except in `08`).
 
 Images `56`, `74`, `80` and `81` are frozen: they stay on Docker Hub as they are,
 but they are not rebuilt or updated anymore.
@@ -87,6 +87,35 @@ but they are not rebuilt or updated anymore.
 To add another PHP version, add its target to `dap/docker-bake.hcl` (to the
 `default` group too), its folder to `dap`, its tag to `bin/build-dap.sh`, and
 its service and `nginx-proxy` alias to `compose.yml`.
+
+#### Testing and publishing images
+
+To check that an image works (PHP, its extensions, the command line tools and
+Apache with the configuration from this repository), run:
+
+```shell
+./bin/test-dap.sh 86
+```
+
+To build new images, test them, and push them to Docker Hub if all of them pass:
+
+```shell
+./bin/build-dap.sh
+```
+
+This rebuilds everything from fresh base images, so it takes a while. Add
+versions to build only those, for example `./bin/build-dap.sh 85 86`. Add
+`--no-push` to only build and test. The script then prints the command that
+pushes the tested images.
+
+Each image is pushed under two tags: its version, for example `86`, and its
+version with the date and time, for example `86-20261223-1430`. To roll back,
+point the version to an earlier dated tag, and pull it:
+
+```shell
+docker buildx imagetools create -t cicnavi/dap:86 cicnavi/dap:86-20261223-1430
+docker pull cicnavi/dap:86
+```
 
 #### Configuring Apache and PHP
 

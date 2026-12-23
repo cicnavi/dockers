@@ -1,0 +1,6 @@
+sapi: apache2handler
+uid: 1000
+authorization: Bearer token
+client certificate: certificate
+xdebug.client_host: host.docker.internal
+opcache: on
